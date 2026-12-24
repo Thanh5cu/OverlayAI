@@ -17,8 +17,8 @@ jobs:
 
       - uses: android-actions/setup-android@v3
         with:
-          api-level: 34
-          build-tools: '34.0.0'
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
+          log-accepted-android-sdk-llicenses: 'false'
 
       - uses: gradle/actions/setup-gradle@v4
         with:
