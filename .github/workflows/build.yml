@@ -16,17 +16,28 @@ jobs:
           distribution: 'temurin'
 
       - uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-34 build-tools;34.0.0'
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 -c '
+          import os, pathlib
+          p = pathlib.Path("app/build.gradle")
+          key = os.environ.get("GEMINI_API_KEY", "").replace("\\", "\\\\").replace("\"", "\\\"")
+          text = p.read_text(encoding="utf-8")
+          old = "buildConfigField \"String\", \"GEMINI_API_KEY\", \"\\\"\\\"\""
+          new = f"buildConfigField \"String\", \"GEMINI_API_KEY\", \"\\\"{key}\\\"\""
+          assert old in text, "Không tìm thấy dòng GEMINI_API_KEY trong app/build.gradle"
+          p.write_text(text.replace(old, new, 1), encoding="utf-8")
+          '
+          gradle assembleDebug --no-daemon
 
-      - uses: actions/upload-artifact@v4
+      - uses: upload-artifact@v4
         with:
           name: OverlayAI-debug
           path: app/build/outputs/apk/debug/app-debug.apk
